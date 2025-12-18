@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Berapa IQ Kamu?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #111;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+            border: 1px solid #333;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 18px 20px;
+            background-color: #222;
+            border: 2px solid #444;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #fff;
+        }
+        
+        input::placeholder {
+            color: #666;
+        }
+        
+        button {
+            background-color: #fff;
+            color: #000;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #222;
+            border-radius: 10px;
+            border-left: 5px solid #fff;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .iq-score {
+            font-size: 5rem;
+            font-weight: 900;
+            margin: 20px 0;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        .iq-rank {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 20px 0;
+            padding: 10px 0;
+            border-radius: 8px;
+        }
+        
+        .rank-tolol { color: #ff4d4d; }
+        .rank-bodoh { color: #ff8080; }
+        .rank-dongo { color: #ffb366; }
+        .rank-indo { color: #ffff66; }
+        .rank-normal { color: #80ff80; }
+        .rank-cerdas { color: #66b3ff; }
+        .rank-jenius { color: #9966ff; }
+        .rank-profesor { color: #ff66ff; }
+        .rank-emeyzing { color: #ffcc00; text-shadow: 0 0 10px rgba(255, 204, 0, 0.5); }
+        
+        .rank-description {
+            color: #ccc;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #333;
+            border-radius: 8px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .iq-score {
+                font-size: 4rem;
+            }
+            
+            .iq-rank {
+                font-size: 1.8rem;
+            }
+        }
+        
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+        
+        @keyframes explode {
+            0% { transform: translateY(100vh); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateY(0) scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>BERAPA IQ KAMU?</h1>
+            <p class="subtitle">MASUKKAN NAMA KAU</p>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" id="namaInput" placeholder="Masukkan nama kau di sini...">
+            <button id="cekBtn">CEK IQ SAYA</button>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <h2 class="result-title">HASIL TES IQ</h2>
+            <div id="namaOutput" style="font-size: 1.4rem; margin-bottom: 10px;"></div>
+            <div class="iq-score" id="iqScore">0</div>
+            <div class="iq-rank" id="iqRank">RANK</div>
+            <div class="rank-description" id="rankDescription">
+                Deskripsi rank akan muncul di sini.
+            </div>
+            
+            <button id="ulangBtn" style="margin-top: 30px; background-color: #444; color: white;">CEK LAGI</button>
+        </div>
+        
+        <div class="footer">
+            <p>Hasil ini nyata, jika segitu hasilnya, maka segitu kau emang babi, jangan harap apa lagi, kalau tolol ya tolol, kalau pintar yaudah si.</p>
+            <p style="margin-top: 10px;">KONTOL</p>
+        </div>
+    </div>
+    
+    <div class="fireworks" id="fireworks"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const namaInput = document.getElementById('namaInput');
+            const cekBtn = document.getElementById('cekBtn');
+            const resultSection = document.getElementById('resultSection');
+            const namaOutput = document.getElementById('namaOutput');
+            const iqScore = document.getElementById('iqScore');
+            const iqRank = document.getElementById('iqRank');
+            const rankDescription = document.getElementById('rankDescription');
+            const ulangBtn = document.getElementById('ulangBtn');
+            const fireworks = document.getElementById('fireworks');
+            
+            // Data rank sesuai permintaan
+            const rankData = [
+                { min: 10, max: 30, name: "TOLOL", colorClass: "rank-tolol", description: "GOBLOOOOKKKKKKKKKKK, MENDING LU MATI UDAH MATIIIIIIIIIIIIIII, NGAPAIN LU IDUPPPPPPPPP, CUMA NYUSAIN KELUARGA LU AJA TOLOLLLLLLLLLLLLLLLLL, PASTI LU ORANGNYA BODOH, GOBLOX, ANJING, MENDING MANDI DAH MANDI KONTOL, KALAU BODOH GAK USAH HIDUP TOLOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL" },
+                { min: 31, max: 50, name: "BODOH", colorClass: "rank-bodoh", description: "GOBLOKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK, MALU MALUIN KELUARGA AJA LU TOLOLLLLLLLLLLLLLLLLLLLL, UDAH KUBILANG MENDING KAU MATI AJA SANA BABIIIIIIIIIIII, AAPA GUNAMU ANJINGGGGGGGGGGG, BEBAN HIDUP KELUARGA AJA KAU KONTOLLLLLLLLLLLLL" },
+                { min: 51, max: 70, name: "DONGO", colorClass: "rank-dongo", description: "GAK BISA IDUP LU GA BISAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, MENDING LU ILANG AJA DAHHHH SEKALIANNN, GAK ADA YG NYARIIN LU JUGA BODOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH" },
+                { min: 71, max: 90, name: "ORANG INDO", colorClass: "rank-indo", description: "GOBLOKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK, MONYET AJA BISA 100 MONYET, LU AJA KALAH DARI IQ MONYET, BODOHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH, TOLOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL" },
+                { min: 91, max: 110, name: "ORANG NORMAL", colorClass: "rank-normal", description: "LU BANGGA IQ LU SEGINI???????? ANAK TETANGGA AJA LEBIH PINTER DARIPADA ELUUUUUUUUUUUUUUUUUU, GOBLOKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK" },
+                { min: 111, max: 130, name: "CERDAS", colorClass: "rank-cerdas", description: "BANGGA LU, BNGGA? INGATTTTTTTTTTTTTTTTT, NILAI GAK MENENTUKAN NASIB SESEORANG, SIAPA TAU IQ LU SEGINI, TAPI SIFATMU KAYAK ORANGGGGGGGGGGGGGGGGGGGGGG BEBAN TAU GAK, BEBAN, KAYAK ANJING ANJING" },
+                { min: 131, max: 150, name: "JENIUS", colorClass: "rank-jenius", description: "BANGGA LU? LU MERASA INGIN DIBANDING BANDINGIN? JANGAN HAAP TOLOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL, LU ITU CUMA ANAK GAK GUNAA, HIDUP AJA NYUSAHI TAU GAK" },
+                { min: 151, max: 170, name: "PROFESOR", colorClass: "rank-profesor", description: "TOLOLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL, MENTANG2 IQ LU SEGINI BANGGA LU? INI CUMA BOONGAN, IQ LU LEBIH RENDAH DARIPADA INI GOBLOKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK" },
+                { min: 171, max: 200, name: "WOW EMEYZING", colorClass: "rank-emeyzing", description: "TAPI BOONG, AKWOAOWKOK" }
+            ];
+            
+            // Fungsi untuk membuat kembang api
+            function createFireworks(count) {
+                // Hapus kembang api sebelumnya
+                fireworks.innerHTML = '';
+                
+                // Buat kembang api baru
+                for (let i = 0; i < count; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    
+                    // Warna acak
+                    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffffff'];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.backgroundColor = color;
+                    firework.style.boxShadow = `0 0 10px ${color}`;
+                    
+                    // Posisi acak
+                    firework.style.left = `${Math.random() * 100}%`;
+                    
+                    // Animasi dengan durasi acak
+                    const duration = 0.5 + Math.random() * 1;
+                    firework.style.animationDuration = `${duration}s`;
+                    firework.style.animationDelay = `${Math.random() * 0.5}s`;
+                    
+                    fireworks.appendChild(firework);
+                    
+                    // Hapus elemen setelah animasi selesai
+                    setTimeout(() => {
+                        if (firework.parentNode === fireworks) {
+                            fireworks.removeChild(firework);
+                        }
+                    }, duration * 1000);
+                }
+            }
+            
+            // Fungsi untuk menghasilkan IQ acak
+            function generateRandomIQ() {
+                // Distribusi normal-ish: lebih banyak orang di tengah (90-110)
+                const rand = Math.random();
+                let iq;
+                
+                if (rand < 0.05) {
+                    // 5% chance untuk IQ sangat rendah (10-50)
+                    iq = Math.floor(Math.random() * 41) + 10;
+                } else if (rand < 0.15) {
+                    // 10% chance untuk IQ rendah (51-70)
+                    iq = Math.floor(Math.random() * 20) + 51;
+                } else if (rand < 0.35) {
+                    // 20% chance untuk IQ menengah bawah (71-90)
+                    iq = Math.floor(Math.random() * 20) + 71;
+                } else if (rand < 0.65) {
+                    // 30% chance untuk IQ normal (91-110)
+                    iq = Math.floor(Math.random() * 20) + 91;
+                } else if (rand < 0.85) {
+                    // 20% chance untuk IQ menengah atas (111-130)
+                    iq = Math.floor(Math.random() * 20) + 111;
+                } else if (rand < 0.95) {
+                    // 10% chance untuk IQ tinggi (131-150)
+                    iq = Math.floor(Math.random() * 20) + 131;
+                } else if (rand < 0.99) {
+                    // 4% chance untuk IQ sangat tinggi (151-170)
+                    iq = Math.floor(Math.random() * 20) + 151;
+                } else {
+                    // 1% chance untuk IQ luar biasa (171-200)
+                    iq = Math.floor(Math.random() * 30) + 171;
+                }
+                
+                return iq;
+            }
+            
+            // Fungsi untuk mendapatkan rank berdasarkan IQ
+            function getRankByIQ(iq) {
+                for (const rank of rankData) {
+                    if (iq >= rank.min && iq <= rank.max) {
+                        return rank;
+                    }
+                }
+                // Fallback jika IQ di luar range
+                return rankData[4]; // Return rank normal sebagai fallback
+            }
+            
+            // Fungsi untuk menampilkan hasil
+            function showResult() {
+                const nama = namaInput.value.trim() || "Anonymous";
+                const iq = generateRandomIQ();
+                const rank = getRankByIQ(iq);
+                
+                // Update tampilan
+                namaOutput.textContent = `Nama: ${nama}`;
+                iqScore.textContent = iq;
+                iqRank.textContent = `RANK: ${rank.name}`;
+                iqRank.className = `iq-rank ${rank.colorClass}`;
+                rankDescription.textContent = rank.description;
+                
+                // Tampilkan hasil dengan animasi
+                resultSection.classList.add('show');
+                
+                // Animasi angka IQ
+                let start = 0;
+                const end = iq;
+                const duration = 1500; // 1.5 detik
+                const increment = end / (duration / 16); // 60fps
+                
+                const timer = setInterval(() => {
+                    start += increment;
+                    if (start >= end) {
+                        start = end;
+                        clearInterval(timer);
+                    }
+                    iqScore.textContent = Math.floor(start);
+                }, 16);
+                
+                // Buat kembang api jika IQ tinggi
+                if (iq > 130) {
+                    createFireworks(50);
+                } else if (iq > 110) {
+                    createFireworks(20);
+                }
+            }
+            
+            // Event listener untuk tombol Cek
+            cekBtn.addEventListener('click', showResult);
+            
+            // Event listener untuk tombol Ulang
+            ulangBtn.addEventListener('click', function() {
+                resultSection.classList.remove('show');
+                namaInput.value = '';
+                namaInput.focus();
+            });
+            
+            // Enter key juga bisa untuk mengecek
+            namaInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    showResult();
+                }
+            });
+            
+            // Fokus ke input saat halaman dimuat
+            namaInput.focus();
+        });
+    </script>
+</body>
+</html>
